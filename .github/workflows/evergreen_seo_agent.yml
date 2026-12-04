@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 defaults:
   run:
@@ -34,7 +34,7 @@ jobs:
         run: |
           echo "${{ secrets.GSC_SERVICE_ACCOUNT_B64 }}" | base64 -d > service_account.json
 
-      - name: Run 7-Agent SEO Suite + Hostinger Auto-Deploy
+      - name: Run SEO Suite + Hostinger Auto-Deploy
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PAGESPEED_API_KEY: ${{ secrets.PAGESPEED_API_KEY }}
@@ -48,14 +48,13 @@ jobs:
         run: |
           python orchestrator.py --site all
 
-      - name: Remove temporary credentials before commit
+      - name: Remove temporary credentials
         if: always()
         run: rm -f service_account.json
 
-      - name: Commit Updated Reports
-        run: |
-          git config user.name "Evergreen SEO Bot"
-          git config user.email "seo-bot@users.noreply.github.com"
-          git add reports/
-          git diff --staged --quiet || git commit -m "chore(seo): daily audit, cleanup, internal links & Hostinger sync"
-          git push
+      - name: Save Private Run Report (No Public Commit)
+        uses: actions/upload-artifact@v4
+        with:
+          name: seo-report
+          path: evergreen-seo-agent-suite/reports/
+          retention-days: 14
