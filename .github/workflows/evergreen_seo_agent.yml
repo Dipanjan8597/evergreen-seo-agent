@@ -1,0 +1,61 @@
+name: Evergreen Free-Forever SEO Agent (Hostinger Auto-Deploy)
+
+on:
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    working-directory: evergreen-seo-agent-suite
+
+jobs:
+  run-seo-agents:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Auto-update & install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install --upgrade -r requirements.txt
+
+      - name: Restore GSC Service Account (if configured)
+        if: ${{ secrets.GSC_SERVICE_ACCOUNT_B64 != '' }}
+        run: |
+          echo "${{ secrets.GSC_SERVICE_ACCOUNT_B64 }}" | base64 -d > service_account.json
+
+      - name: Run 7-Agent SEO Suite + Hostinger Auto-Deploy
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PAGESPEED_API_KEY: ${{ secrets.PAGESPEED_API_KEY }}
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          HOSTINGER_FTP_HOST: ${{ secrets.HOSTINGER_FTP_HOST }}
+          HOSTINGER_FTP_USER: ${{ secrets.HOSTINGER_FTP_USER }}
+          HOSTINGER_FTP_PASS: ${{ secrets.HOSTINGER_FTP_PASS }}
+          HOSTINGER_REMOTE_DIR: ${{ secrets.HOSTINGER_REMOTE_DIR }}
+        run: |
+          python orchestrator.py --site all
+
+      - name: Remove temporary credentials before commit
+        if: always()
+        run: rm -f service_account.json
+
+      - name: Commit Updated Reports
+        run: |
+          git config user.name "Evergreen SEO Bot"
+          git config user.email "seo-bot@users.noreply.github.com"
+          git add reports/
+          git diff --staged --quiet || git commit -m "chore(seo): daily audit, cleanup, internal links & Hostinger sync"
+          git push
