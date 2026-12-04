@@ -30,9 +30,12 @@ jobs:
           pip install --upgrade -r requirements.txt
 
       - name: Restore GSC Service Account (if configured)
-        if: ${{ secrets.GSC_SERVICE_ACCOUNT_B64 != '' }}
+        env:
+          GSC_B64: ${{ secrets.GSC_SERVICE_ACCOUNT_B64 }}
         run: |
-          echo "${{ secrets.GSC_SERVICE_ACCOUNT_B64 }}" | base64 -d > service_account.json
+          if [ -n "$GSC_B64" ]; then
+            echo "$GSC_B64" | base64 -d > service_account.json
+          fi
 
       - name: Run SEO Suite + Hostinger Auto-Deploy
         env:
