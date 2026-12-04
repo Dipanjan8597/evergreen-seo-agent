@@ -1,0 +1,557 @@
+{
+  "audit": {
+    "site_url": "https://yourfitting.net/",
+    "uptime_ok": true,
+    "root_response_ms": 280,
+    "https_enabled": true,
+    "robots_ok": true,
+    "robots_blocks_all": false,
+    "sitemap_ok": false,
+    "ads_txt_ok": false,
+    "adsense_trust_pages": {
+      "about": false,
+      "contact": false,
+      "privacy": true,
+      "terms": false,
+      "disclaimer": false
+    },
+    "pagespeed": {
+      "status": "demo",
+      "performance": 86,
+      "seo": 78,
+      "accessibility": 88,
+      "best_practices": 92,
+      "lcp": "2.1 s",
+      "cls": "0.02",
+      "tbt": "120 ms"
+    },
+    "pages_crawled": 1,
+    "pages": [
+      {
+        "url": "https://yourfitting.net/",
+        "status": 200,
+        "response_ms": 280,
+        "title": "YourFitting - Image Resizer",
+        "meta_description": "Resize images online.",
+        "h1_count": 1,
+        "word_count": 145,
+        "missing_alt": 2,
+        "has_schema": false,
+        "has_canonical": false,
+        "issues": [
+          "Title length 27 chars (target 35-60)",
+          "Meta description length 21 chars (target 120-155)",
+          "Missing canonical tag",
+          "No JSON-LD structured data (Schema.org)",
+          "Thin content (145 words; AdSense prefers 400+ words of helpful context)"
+        ]
+      }
+    ],
+    "broken_links": [],
+    "internal_graph": {
+      "https://yourfitting.net/": []
+    },
+    "health_score": 52,
+    "bug_fixes": [
+      {
+        "priority": "HIGH",
+        "issue": "Missing or invalid /sitemap.xml",
+        "fix": "Generate an XML sitemap listing all canonical tool & guide URLs and submit it in Google Search Console."
+      },
+      {
+        "priority": "HIGH (AdSense)",
+        "issue": "Missing essential AdSense trust pages: about, contact, terms",
+        "fix": "Publish original About Us, Contact Us, Privacy Policy (mentioning Google AdSense/cookies), and Terms pages linked clearly in the site footer."
+      },
+      {
+        "priority": "MEDIUM (AdSense)",
+        "issue": "ads.txt not found at root",
+        "fix": "Once AdSense gives your publisher ID, place /ads.txt at the root domain (google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0)."
+      },
+      {
+        "priority": "HIGH (AdSense & SEO)",
+        "issue": "1 page(s) have thin content (<300 words)",
+        "fix": "Add 400-700 words of genuinely helpful how-to steps, pixel/aspect-ratio reference tables, privacy details (browser-side processing), and FAQs below each tool."
+      },
+      {
+        "priority": "MEDIUM (CTR Boost)",
+        "issue": "1 page(s) lack JSON-LD Schema markup",
+        "fix": "Add WebApplication + FAQPage JSON-LD schema to earn rich snippets and boost CTR from 0.1% toward 2-4%+."
+      }
+    ]
+  },
+  "gsc": {
+    "status": "demo",
+    "summary": {
+      "window": "Last 90 days (from user GSC screenshot baseline)",
+      "total_clicks": 36,
+      "total_impressions": 28900,
+      "avg_ctr_pct": 0.1,
+      "zero_impression_days": [
+        "2026-11-18",
+        "2026-11-24"
+      ]
+    },
+    "drop_alert": true,
+    "quick_win_ctr_opportunities": [
+      {
+        "query": "aspect ratio image fitter online free",
+        "page": "https://yourfitting.net/",
+        "country": "USA",
+        "tier1": true,
+        "impressions": 4200,
+        "clicks": 5,
+        "ctr_pct": 0.12,
+        "position": 18.4,
+        "suggested_title": "Aspect Ratio Image Fitter Online Free \u2014 Free, Fast & Private Online Tool (No Signup)",
+        "suggested_meta": "Use our free aspect ratio image fitter online free tool right in your browser. Zero quality loss, exact pixel & aspect ratio presets, 100% private. Try it now!"
+      },
+      {
+        "query": "compress image to 50kb without losing quality",
+        "page": "https://yourfitting.net/",
+        "country": "GBR",
+        "tier1": true,
+        "impressions": 3150,
+        "clicks": 3,
+        "ctr_pct": 0.1,
+        "position": 24.1,
+        "suggested_title": "Compress Image To 50Kb Without Losing Quality \u2014 Free, Fast & Private Online Tool (No Signup)",
+        "suggested_meta": "Use our free compress image to 50kb without losing quality tool right in your browser. Zero quality loss, exact pixel & aspect ratio presets, 100% private. Try it now!"
+      },
+      {
+        "query": "resize photo for instagram 4:5 no crop",
+        "page": "https://yourfitting.net/",
+        "country": "CAN",
+        "tier1": true,
+        "impressions": 1890,
+        "clicks": 2,
+        "ctr_pct": 0.11,
+        "position": 14.7,
+        "suggested_title": "Resize Photo For Instagram 4:5 No Crop \u2014 Free, Fast & Private Online Tool (No Signup)",
+        "suggested_meta": "Use our free resize photo for instagram 4:5 no crop tool right in your browser. Zero quality loss, exact pixel & aspect ratio presets, 100% private. Try it now!"
+      }
+    ]
+  },
+  "keywords": {
+    "target_countries": [
+      "US",
+      "GB",
+      "CA",
+      "AU"
+    ],
+    "top_tier1_keywords": [
+      {
+        "keyword": "resize image for instagram 4:5 without cropping",
+        "countries": [
+          "US",
+          "GB",
+          "CA"
+        ],
+        "opportunity_score": 91,
+        "estimated_competition": "Low",
+        "word_count": 7
+      },
+      {
+        "keyword": "compress jpg to 50kb online free without losing quality",
+        "countries": [
+          "US",
+          "GB",
+          "AU"
+        ],
+        "opportunity_score": 85,
+        "estimated_competition": "Low",
+        "word_count": 9
+      },
+      {
+        "keyword": "fit photo to 16:9 youtube thumbnail exact pixels",
+        "countries": [
+          "US",
+          "CA"
+        ],
+        "opportunity_score": 85,
+        "estimated_competition": "Low",
+        "word_count": 8
+      },
+      {
+        "keyword": "convert png to webp under 100kb for website speed",
+        "countries": [
+          "US",
+          "GB",
+          "CA",
+          "AU"
+        ],
+        "opportunity_score": 85,
+        "estimated_competition": "Low",
+        "word_count": 9
+      },
+      {
+        "keyword": "passport photo resizer 2x2 inches usa free online",
+        "countries": [
+          "US"
+        ],
+        "opportunity_score": 85,
+        "estimated_competition": "Low",
+        "word_count": 8
+      },
+      {
+        "keyword": "resize product image for etsy listing 2000x2000",
+        "countries": [
+          "US",
+          "GB"
+        ],
+        "opportunity_score": 73,
+        "estimated_competition": "Low",
+        "word_count": 7
+      },
+      {
+        "keyword": "linkedin banner image resizer 1584x396 no blur",
+        "countries": [
+          "US",
+          "GB",
+          "CA"
+        ],
+        "opportunity_score": 73,
+        "estimated_competition": "Low",
+        "word_count": 7
+      }
+    ],
+    "us_trend_radar": [
+      "AI photo editing presets",
+      "Etsy seller image rules 2026",
+      "WebP Core Web Vitals"
+    ],
+    "safe_programmatic_seo_blueprint": [
+      {
+        "slug": "/tools/resize-image-for-instagram-4:5-without",
+        "target_keyword": "resize image for instagram 4:5 without cropping",
+        "unique_value_requirement": "Pre-loaded preset dimensions/KB slider + live before/after file-size preview + 500-word original tutorial + platform-specific spec table + 4 unique FAQs.",
+        "adsense_safety_check": "PASS if human-reviewed & >450 words of unique helpful context."
+      },
+      {
+        "slug": "/tools/compress-jpg-to-50kb-online-free",
+        "target_keyword": "compress jpg to 50kb online free without losing quality",
+        "unique_value_requirement": "Pre-loaded preset dimensions/KB slider + live before/after file-size preview + 500-word original tutorial + platform-specific spec table + 4 unique FAQs.",
+        "adsense_safety_check": "PASS if human-reviewed & >450 words of unique helpful context."
+      },
+      {
+        "slug": "/tools/fit-photo-to-16:9-youtube-thumbnail",
+        "target_keyword": "fit photo to 16:9 youtube thumbnail exact pixels",
+        "unique_value_requirement": "Pre-loaded preset dimensions/KB slider + live before/after file-size preview + 500-word original tutorial + platform-specific spec table + 4 unique FAQs.",
+        "adsense_safety_check": "PASS if human-reviewed & >450 words of unique helpful context."
+      },
+      {
+        "slug": "/tools/convert-png-to-webp-under-100kb",
+        "target_keyword": "convert png to webp under 100kb for website speed",
+        "unique_value_requirement": "Pre-loaded preset dimensions/KB slider + live before/after file-size preview + 500-word original tutorial + platform-specific spec table + 4 unique FAQs.",
+        "adsense_safety_check": "PASS if human-reviewed & >450 words of unique helpful context."
+      },
+      {
+        "slug": "/tools/passport-photo-resizer-2x2-inches-usa",
+        "target_keyword": "passport photo resizer 2x2 inches usa free online",
+        "unique_value_requirement": "Pre-loaded preset dimensions/KB slider + live before/after file-size preview + 500-word original tutorial + platform-specific spec table + 4 unique FAQs.",
+        "adsense_safety_check": "PASS if human-reviewed & >450 words of unique helpful context."
+      }
+    ]
+  },
+  "backlinks": {
+    "orphan_pages_needing_internal_links": [],
+    "recommended_safe_directories": [
+      {
+        "platform": "Mozilla Add-ons (AMO)",
+        "type": "NoFollow / High Trust",
+        "action": "Optimize listing description & changelog with link to tool pages"
+      },
+      {
+        "platform": "Chrome Web Store",
+        "type": "NoFollow / High Trust",
+        "action": "Publish companion Chrome extension linking to yourfitting.net"
+      },
+      {
+        "platform": "Product Hunt",
+        "type": "DoFollow / High Authority",
+        "action": "Launch as a free privacy-first browser image fitter utility"
+      },
+      {
+        "platform": "AlternativeTo",
+        "type": "NoFollow / Niche Targeted",
+        "action": "List as a free, private alternative to TinyPNG / Canva Resizer"
+      },
+      {
+        "platform": "SaaSHub & Toolify",
+        "type": "Mixed DoFollow/NoFollow",
+        "action": "Submit verified free utility profile for Tier-1 discovery"
+      },
+      {
+        "platform": "GitHub Open-Source Mini-Tool",
+        "type": "NoFollow / Developer Trust",
+        "action": "Release a small open-source aspect-ratio calculator README linking back"
+      }
+    ],
+    "safe_link_profile_guidelines": {
+      "ratio_guideline": "Natural mix (~60-70% DoFollow editorial/resource links, ~30-40% NoFollow/UGC/directory links)",
+      "anchor_distribution": {
+        "Branded (e.g., YourFitting, yourfitting.net)": "55-65%",
+        "Naked URL / Generic (e.g., visit tool, here)": "20-25%",
+        "Partial-Match Descriptive (e.g., free aspect ratio fitter)": "10-15%",
+        "Exact-Match Keyword": "<5% (keeps you 100% safe from Google Link Spam penalties)"
+      },
+      "strict_prohibitions": [
+        "NEVER use automated backlink generators, GSA blasts, PBNs, or paid link farms.",
+        "NEVER swap excessive reciprocal links or comment spam."
+      ]
+    },
+    "white_hat_outreach_email_draft": "Subject: Quick free resource suggestion for your image optimization guide\n\nHi [Editor Name],\n\nI noticed your article on image sizing and web performance. I built a 100% free, browser-side (no server upload) aspect-ratio fitter and compressor at https://yourfitting.net/ that helps creators resize photos to exact platform dimensions without losing quality.\n\nIf you think your readers would find a privacy-first free tool helpful, feel free to include it as a resource. No pressure at all \u2014 thanks for putting together such a clear guide!\n\nBest regards,\n[Your Name]"
+  },
+  "pruning": {
+    "status": "ok",
+    "pruning_candidates_count": 2,
+    "healthy_urls_count": 1,
+    "candidates": [
+      {
+        "url": "https://yourfitting.net/tools/old-bmp-inverter",
+        "path": "/tools/old-bmp-inverter",
+        "impressions_90d": 0,
+        "clicks_90d": 0,
+        "word_count": 48,
+        "reasons": [
+          "0 impressions in 90 days",
+          "Thin/useless tool page (48 words)",
+          "Missing H1 & meta description"
+        ],
+        "recommended_action": "410_GONE_AND_ARCHIVE",
+        "redirect_target": "/"
+      },
+      {
+        "url": "https://yourfitting.net/tools/test-cropper-v1",
+        "path": "/tools/test-cropper-v1",
+        "impressions_90d": 0,
+        "clicks_90d": 0,
+        "word_count": 62,
+        "reasons": [
+          "0 impressions in 90 days",
+          "Duplicate/superseded tool URL",
+          "No canonical tag"
+        ],
+        "recommended_action": "301_REDIRECT_TO_HUB",
+        "redirect_target": "/"
+      }
+    ],
+    "healthy_urls": [
+      "https://yourfitting.net/"
+    ],
+    "generated_files": {
+      "cloudflare_netlify_redirects": "reports/cleanup/yourfitting/_redirects",
+      "apache_cpanel_htaccess": "reports/cleanup/yourfitting/cleanup.htaccess",
+      "clean_sitemap_xml": "reports/cleanup/yourfitting/clean_sitemap.xml"
+    },
+    "actions_taken": []
+  },
+  "internal_linking": {
+    "status": "ok",
+    "orphan_pages_detected": 3,
+    "recommendations_count": 18,
+    "recommendations": [
+      {
+        "source_path": "/",
+        "target_path": "/tools/youtube-thumbnail-16-9",
+        "target_url": "https://yourfitting.net/tools/youtube-thumbnail-16-9",
+        "anchor_text": "YouTube Thumbnail 16",
+        "reason": "Fixes orphan page (0 inbound links)"
+      },
+      {
+        "source_path": "/",
+        "target_path": "/tools/compress-jpg-50kb",
+        "target_url": "https://yourfitting.net/tools/compress-jpg-50kb",
+        "anchor_text": "Compress JPG to 50KB Without Losing Quality",
+        "reason": "Fixes orphan page (0 inbound links)"
+      },
+      {
+        "source_path": "/",
+        "target_path": "/tools/png-to-webp-converter",
+        "target_url": "https://yourfitting.net/tools/png-to-webp-converter",
+        "anchor_text": "Convert PNG to WebP Under 100KB",
+        "reason": "Fixes orphan page (0 inbound links)"
+      },
+      {
+        "source_path": "/tools/instagram-4-5-resizer",
+        "target_path": "/tools/compress-jpg-50kb",
+        "target_url": "https://yourfitting.net/tools/compress-jpg-50kb",
+        "anchor_text": "Compress JPG to 50KB Without Losing Quality",
+        "reason": "Fixes orphan page (0 inbound links)"
+      },
+      {
+        "source_path": "/tools/instagram-4-5-resizer",
+        "target_path": "/tools/youtube-thumbnail-16-9",
+        "target_url": "https://yourfitting.net/tools/youtube-thumbnail-16-9",
+        "anchor_text": "YouTube Thumbnail 16",
+        "reason": "Fixes orphan page (0 inbound links)"
+      },
+      {
+        "source_path": "/tools/instagram-4-5-resizer",
+        "target_path": "/tools/png-to-webp-converter",
+        "target_url": "https://yourfitting.net/tools/png-to-webp-converter",
+        "anchor_text": "Convert PNG to WebP Under 100KB",
+        "reason": "Fixes orphan page (0 inbound links)"
+      },
+      {
+        "source_path": "/tools/compress-jpg-50kb",
+        "target_path": "/tools/youtube-thumbnail-16-9",
+        "target_url": "https://yourfitting.net/tools/youtube-thumbnail-16-9",
+        "anchor_text": "YouTube Thumbnail 16",
+        "reason": "Fixes orphan page (0 inbound links)"
+      },
+      {
+        "source_path": "/tools/compress-jpg-50kb",
+        "target_path": "/tools/png-to-webp-converter",
+        "target_url": "https://yourfitting.net/tools/png-to-webp-converter",
+        "anchor_text": "Convert PNG to WebP Under 100KB",
+        "reason": "Fixes orphan page (0 inbound links)"
+      },
+      {
+        "source_path": "/tools/compress-jpg-50kb",
+        "target_path": "/tools/instagram-4-5-resizer",
+        "target_url": "https://yourfitting.net/tools/instagram-4-5-resizer",
+        "anchor_text": "Instagram 4",
+        "reason": "Contextual topic match"
+      },
+      {
+        "source_path": "/tools/compress-jpg-50kb",
+        "target_path": "/",
+        "target_url": "https://yourfitting.net/",
+        "anchor_text": "YourFitting",
+        "reason": "Contextual topic match"
+      },
+      {
+        "source_path": "/tools/youtube-thumbnail-16-9",
+        "target_path": "/tools/compress-jpg-50kb",
+        "target_url": "https://yourfitting.net/tools/compress-jpg-50kb",
+        "anchor_text": "Compress JPG to 50KB Without Losing Quality",
+        "reason": "Fixes orphan page (0 inbound links)"
+      },
+      {
+        "source_path": "/tools/youtube-thumbnail-16-9",
+        "target_path": "/tools/png-to-webp-converter",
+        "target_url": "https://yourfitting.net/tools/png-to-webp-converter",
+        "anchor_text": "Convert PNG to WebP Under 100KB",
+        "reason": "Fixes orphan page (0 inbound links)"
+      },
+      {
+        "source_path": "/tools/youtube-thumbnail-16-9",
+        "target_path": "/",
+        "target_url": "https://yourfitting.net/",
+        "anchor_text": "YourFitting",
+        "reason": "Contextual topic match"
+      },
+      {
+        "source_path": "/tools/youtube-thumbnail-16-9",
+        "target_path": "/tools/instagram-4-5-resizer",
+        "target_url": "https://yourfitting.net/tools/instagram-4-5-resizer",
+        "anchor_text": "Instagram 4",
+        "reason": "Contextual topic match"
+      },
+      {
+        "source_path": "/tools/png-to-webp-converter",
+        "target_path": "/tools/compress-jpg-50kb",
+        "target_url": "https://yourfitting.net/tools/compress-jpg-50kb",
+        "anchor_text": "Compress JPG to 50KB Without Losing Quality",
+        "reason": "Fixes orphan page (0 inbound links)"
+      },
+      {
+        "source_path": "/tools/png-to-webp-converter",
+        "target_path": "/tools/youtube-thumbnail-16-9",
+        "target_url": "https://yourfitting.net/tools/youtube-thumbnail-16-9",
+        "anchor_text": "YouTube Thumbnail 16",
+        "reason": "Fixes orphan page (0 inbound links)"
+      },
+      {
+        "source_path": "/tools/png-to-webp-converter",
+        "target_path": "/tools/instagram-4-5-resizer",
+        "target_url": "https://yourfitting.net/tools/instagram-4-5-resizer",
+        "anchor_text": "Instagram 4",
+        "reason": "Contextual topic match"
+      },
+      {
+        "source_path": "/tools/png-to-webp-converter",
+        "target_path": "/",
+        "target_url": "https://yourfitting.net/",
+        "anchor_text": "YourFitting",
+        "reason": "Contextual topic match"
+      }
+    ],
+    "widget_path": "reports/internal_links/yourfitting/related_tools_widget.html",
+    "injected_files": []
+  },
+  "indexnow_schema": {
+    "schema_snippet_path": "reports/schema/yourfitting/schema_snippet.html",
+    "schema_preview": "{\n  \"@context\": \"https://schema.org\",\n  \"@graph\": [\n    {\n      \"@type\": \"WebApplication\",\n      \"name\": \"YourFitting Image Utility\",\n      \"url\": \"https://yourfitting.net/\",\n      \"applicationCategory\": \"MultimediaApplication\",\n      \"operatingSystem\": \"All\",\n      \"offers\": {\n        \"@type\": \"Offer\",\n        \"price\": \"0\",\n        \"priceCurrency\": \"USD\"\n      },\n      \"description\": \"Free, privacy-first online image resizer, aspect ratio fitting, and image compressor running directly in your browser.\"\n    },\n    {\n      \"@type\": \"FAQPage\",\n      \"mainEntity\": [\n        {\n          \"@type\": \"Question\",\n          \"name\": \"Is YourFitting Image Utility completely free to use?\",\n          \"acce\n...",
+    "indexnow": {
+      "status": "demo_ready",
+      "urls_queued": 1,
+      "endpoint": "https://api.indexnow.org/indexnow"
+    }
+  },
+  "tool_logic_qa": {
+    "status": "demo",
+    "pages_inspected": 2,
+    "quick_fixes_count": 1,
+    "major_alerts_count": 1,
+    "issues": [
+      {
+        "url": "https://yourfitting.net/tools/prime-number-checker.html",
+        "path": "/tools/prime-number-checker.html",
+        "expected_tool": "prime_checker",
+        "detected_logic": [
+          "word_counter"
+        ],
+        "severity": "QUICK_FIX",
+        "diagnosis": "Logic mismatch: page promises 'Prime Number Checker' but contains 'word_counter' script logic.",
+        "patch_file": "reports/tool_patches/yourfitting/prime-number-checker.html",
+        "action": "Validated quick-fix HTML/JS patch generated (auto-backed-up before Hostinger upload)."
+      },
+      {
+        "url": "https://yourfitting.net/tools/batch-webp-compressor.html",
+        "path": "/tools/batch-webp-compressor.html",
+        "expected_tool": "image_resizer",
+        "detected_logic": [],
+        "severity": "MASSIVE_ISSUE_ALERT",
+        "diagnosis": "Massive issue: core Canvas/Blob media pipeline script missing (404) \u2014 requires owner review.",
+        "patch_file": "",
+        "action": "NOT auto-overwritten. Owner informed immediately via Telegram & Dashboard."
+      }
+    ],
+    "quick_fixes_ready": [
+      {
+        "url": "https://yourfitting.net/tools/prime-number-checker.html",
+        "path": "/tools/prime-number-checker.html",
+        "expected_tool": "prime_checker",
+        "detected_logic": [
+          "word_counter"
+        ],
+        "severity": "QUICK_FIX",
+        "diagnosis": "Logic mismatch: page promises 'Prime Number Checker' but contains 'word_counter' script logic.",
+        "patch_file": "reports/tool_patches/yourfitting/prime-number-checker.html",
+        "action": "Validated quick-fix HTML/JS patch generated (auto-backed-up before Hostinger upload)."
+      }
+    ],
+    "major_alerts": [
+      {
+        "url": "https://yourfitting.net/tools/batch-webp-compressor.html",
+        "path": "/tools/batch-webp-compressor.html",
+        "expected_tool": "image_resizer",
+        "detected_logic": [],
+        "severity": "MASSIVE_ISSUE_ALERT",
+        "diagnosis": "Massive issue: core Canvas/Blob media pipeline script missing (404) \u2014 requires owner review.",
+        "patch_file": "",
+        "action": "NOT auto-overwritten. Owner informed immediately via Telegram & Dashboard."
+      }
+    ]
+  },
+  "hostinger_deploy": {
+    "status": "demo_ready",
+    "uploaded": [
+      "sitemap.xml",
+      ".htaccess (managed block)",
+      "seo-widgets/related-tools.html"
+    ]
+  }
+}

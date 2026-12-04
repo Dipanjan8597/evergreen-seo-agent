@@ -1,0 +1,176 @@
+"""Zombie Page, GSC-Issue & Useless Tool Detector + Safe Auto-Cleaner Agent.
+
+Safely identifies pages with 0 impressions, Google indexing/technical errors, or
+useless/thin tools, generates clean 301/410 redirect rules (.htaccess & _redirects)
+plus a clean sitemap.xml, and can archive/delete dead local files when enabled.
+"""
+
+from __future__ import annotations
+import datetime
+import os
+import shutil
+from urllib.parse import urlparse
+
+
+def run_content_pruning(site_cfg: dict, audit: dict, gsc: dict, out_dir: str, demo: bool = False) -> dict:
+    pruning_cfg = site_cfg.get("pruning", {})
+    if not pruning_cfg.get("enabled", True):
+        return {"status": "disabled", "candidates": [], "actions_taken": []}
+
+    base_url = site_cfg["url"].rstrip("/")
+    protected = set(p.rstrip("/") or "/" for p in pruning_cfg.get("protected_paths", ["/", "/about", "/contact", "/privacy-policy", "/terms"]))
+    min_impr = int(pruning_cfg.get("min_impressions_90d", 5))
+    min_words = int(pruning_cfg.get("min_word_count", 200))
+
+    # Map GSC impressions per page URL (if GSC connected)
+    page_impressions = {}
+    for row in gsc.get("page_metrics", []):
+        page_impressions[row["page"].rstrip("/")] = {
+            "impressions": row.get("impressions", 0),
+            "clicks": row.get("clicks", 0),
+        }
+
+    candidates = []
+    healthy_urls = []
+
+    if demo:
+        candidates = [
+            {
+                "url": f"{base_url}/tools/old-bmp-inverter",
+                "path": "/tools/old-bmp-inverter",
+                "impressions_90d": 0,
+                "clicks_90d": 0,
+                "word_count": 48,
+                "reasons": ["0 impressions in 90 days", "Thin/useless tool page (48 words)", "Missing H1 & meta description"],
+                "recommended_action": "410_GONE_AND_ARCHIVE",
+                "redirect_target": "/",
+            },
+            {
+                "url": f"{base_url}/tools/test-cropper-v1",
+                "path": "/tools/test-cropper-v1",
+                "impressions_90d": 0,
+                "clicks_90d": 0,
+                "word_count": 62,
+                "reasons": ["0 impressions in 90 days", "Duplicate/superseded tool URL", "No canonical tag"],
+                "recommended_action": "301_REDIRECT_TO_HUB",
+                "redirect_target": "/",
+            },
+        ]
+        healthy_urls = [f"{base_url}/"]
+    else:
+        # Check broken URLs first
+        for b in audit.get("broken_links", []):
+            p = urlparse(b["url"]).path.rstrip("/") or "/"
+            if p not in protected:
+                candidates.append({
+                    "url": b["url"],
+                    "path": p,
+                    "impressions_90d": 0,
+                    "clicks_90d": 0,
+                    "word_count": 0,
+                    "reasons": [f"Broken URL ({b['status']})"],
+                    "recommended_action": "410_GONE_AND_ARCHIVE",
+                    "redirect_target": "/",
+                })
+
+        for page in audit.get("pages", []):
+            url = page["url"].rstrip("/")
+            path = urlparse(url).path.rstrip("/") or "/"
+            if path in protected:
+                healthy_urls.append(page["url"])
+                continue
+
+            metrics = page_impressions.get(url, {"impressions": None, "clicks": 0})
+            impr = metrics["impressions"]
+            reasons = []
+
+            if impr is not None and impr < min_impr and metrics["clicks"] == 0:
+                reasons.append(f"Zero/low impressions ({impr} in window, 0 clicks)")
+            if page.get("word_count", 0) < min_words:
+                reasons.append(f"Useless/thin page ({page.get('word_count', 0)} words)")
+            if len(page.get("issues", [])) >= 4:
+                reasons.append(f"Multiple Google SEO errors ({len(page['issues'])} issues)")
+
+            # Flag for pruning only if it has BOTH zero/low impressions (or severe errors) AND thin/broken signals
+            if len(reasons) >= 2:
+                action = "301_REDIRECT_TO_HUB" if "tool" in path.lower() else "410_GONE_AND_ARCHIVE"
+                candidates.append({
+                    "url": page["url"],
+                    "path": path,
+                    "impressions_90d": impr if impr is not None else 0,
+                    "clicks_90d": metrics["clicks"],
+                    "word_count": page.get("word_count", 0),
+                    "reasons": reasons,
+                    "recommended_action": action,
+                    "redirect_target": "/",
+                })
+            else:
+                healthy_urls.append(page["url"])
+
+    # Generate ready-to-deploy cleanup files: _redirects (Cloudflare/Netlify), .htaccess (Apache/cPanel), clean sitemap.xml
+    cleanup_dir = os.path.join(out_dir, "cleanup", site_cfg["slug"])
+    os.makedirs(cleanup_dir, exist_ok=True)
+
+    redirects_lines = ["# Auto-generated by Evergreen SEO AI — Safe Pruning Rules"]
+    htaccess_lines = ["# Auto-generated by Evergreen SEO AI — Safe Pruning Rules", "RewriteEngine On"]
+    for c in candidates:
+        if c["recommended_action"] == "301_REDIRECT_TO_HUB":
+            redirects_lines.append(f"{c['path']}  {c['redirect_target']}  301")
+            htaccess_lines.append(f"Redirect 301 {c['path']} {base_url}{c['redirect_target']}")
+        else:
+            redirects_lines.append(f"{c['path']}  /404.html  410")
+            htaccess_lines.append(f"Redirect 410 {c['path']}")
+
+    redirects_file = os.path.join(cleanup_dir, "_redirects")
+    htaccess_file = os.path.join(cleanup_dir, "cleanup.htaccess")
+    sitemap_file = os.path.join(cleanup_dir, "clean_sitemap.xml")
+
+    with open(redirects_file, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(redirects_lines) + "\n")
+    with open(htaccess_file, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(htaccess_lines) + "\n")
+
+    today = datetime.date.today().isoformat()
+    url_tags = "\n".join(
+        f"  <url><loc>{u}</loc><lastmod>{today}</lastmod><changefreq>weekly</changefreq></url>"
+        for u in sorted(set(healthy_urls))
+    )
+    with open(sitemap_file, "w", encoding="utf-8") as fh:
+        fh.write(
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            f"{url_tags}\n"
+            "</urlset>\n"
+        )
+
+    # Optional Auto-Clean of local website repository (archives dead HTML/tool files safely to _archived_pruned/)
+    actions_taken = []
+    local_root = (pruning_cfg.get("local_site_root") or "").strip()
+    if pruning_cfg.get("auto_clean_local_repo") and local_root and os.path.isdir(local_root) and not demo:
+        archive_root = os.path.join(local_root, "_archived_pruned", today)
+        for c in candidates:
+            rel = c["path"].lstrip("/")
+            for candidate_file in (
+                os.path.join(local_root, rel),
+                os.path.join(local_root, f"{rel}.html"),
+                os.path.join(local_root, rel, "index.html"),
+            ):
+                if os.path.isfile(candidate_file):
+                    dest = os.path.join(archive_root, os.path.relpath(candidate_file, local_root))
+                    os.makedirs(os.path.dirname(dest), exist_ok=True)
+                    shutil.move(candidate_file, dest)
+                    actions_taken.append(f"Archived dead file: {candidate_file} -> {dest}")
+
+    return {
+        "status": "ok",
+        "pruning_candidates_count": len(candidates),
+        "healthy_urls_count": len(set(healthy_urls)),
+        "candidates": candidates,
+        "healthy_urls": sorted(set(healthy_urls)),
+        "generated_files": {
+            "cloudflare_netlify_redirects": redirects_file,
+            "apache_cpanel_htaccess": htaccess_file,
+            "clean_sitemap_xml": sitemap_file,
+        },
+        "actions_taken": actions_taken,
+    }

@@ -1,0 +1,52 @@
+{
+  "agency_name": "Evergreen SEO AI Suite",
+  "target_tier1_countries": [
+    "US",
+    "GB",
+    "CA",
+    "AU"
+  ],
+  "sites": [
+    {
+      "slug": "yourfitting",
+      "name": "YourFitting Image Utility",
+      "url": "https://yourfitting.net/",
+      "gsc_property": "https://yourfitting.net/",
+      "niche": "online image resizer, aspect ratio fitting, and image compressor",
+      "seed_keywords": [
+        "image resizer online free",
+        "aspect ratio image fitter",
+        "compress image without losing quality",
+        "resize photo to exact pixels",
+        "reduce image size in kb"
+      ],
+      "max_crawl_pages": 40,
+      "adsense_target": true,
+      "indexnow_key": "",
+      "pruning": {
+        "enabled": true,
+        "auto_clean_local_repo": false,
+        "local_site_root": "",
+        "min_impressions_90d": 5,
+        "min_word_count": 200,
+        "protected_paths": [
+          "/",
+          "/about",
+          "/contact",
+          "/privacy-policy",
+          "/terms"
+        ]
+      },
+      "internal_linking": {
+        "enabled": true,
+        "auto_inject_local_repo": false,
+        "max_links_per_page": 4
+      },
+      "tool_logic_qa": {
+        "enabled": true,
+        "auto_apply_quick_fixes": false,
+        "max_auto_fixes_per_run": 3
+      }
+    }
+  ]
+}
