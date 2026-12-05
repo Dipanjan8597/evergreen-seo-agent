@@ -4,8 +4,9 @@ Works on ANY tool page (not just a fixed list):
 1. Heuristic check: detects known copy-paste mismatches (e.g., Prime Number Checker
    running Word Counter logic), missing JS handlers, stub/TODO/coming-soon code, or
    broken external scripts.
-2. AI Semantic Check (Gemini Free Tier): verifies that ANY tool page's JavaScript
-   genuinely implements the promised core logic of that page's Title/H1.
+2. AI Semantic Check (Gemini Free Tier): filters out JSON-LD schema & analytics
+   boilerplate, inspects the real bottom-of-page & local external tool JS (up to
+   8,000 chars), and verifies it genuinely implements the promised core logic.
 3. Severity routing:
    - QUICK_FIX (small/standalone client-side mismatch or missing logic): generates
      a validated HTML/CSS/JS patch, backs up the original file on Hostinger, and
@@ -16,9 +17,7 @@ Works on ANY tool page (not just a fixed list):
 """
 
 from __future__ import annotations
-import json
 import os
-import re
 from urllib.parse import urljoin, urlparse
 import requests
 from bs4 import BeautifulSoup
@@ -67,6 +66,11 @@ PLACEHOLDER_PATTERNS = [
     "lorem ipsum", "placeholder tool", "alert('test')", 'alert("test")'
 ]
 
+BOILERPLATE_MARKERS = (
+    "googletagmanager", "gtag(", "adsbygoogle", "googletranslateelement",
+    "data-theme", "prefers-color-scheme"
+)
+
 
 def _is_tool_page(title: str, path: str, soup: BeautifulSoup) -> bool:
     hay = f"{title} {path}".lower()
@@ -95,13 +99,33 @@ def _identify_detected_logic(html_lower: str, script_lower: str) -> list[str]:
     return found
 
 
+def _extract_functional_inline_js(soup: BeautifulSoup) -> str:
+    """Extracts real inline JS while skipping JSON-LD schema and pure analytics/theme snippets."""
+    blocks = []
+    for s in soup.find_all("script"):
+        if s.get("src"):
+            continue
+        stype = (s.get("type") or "").strip().lower()
+        if stype == "application/ld+json":
+            continue
+        code = s.get_text(" ", strip=True)
+        if not code:
+            continue
+        low = code.lower()
+        # Skip short boilerplate-only blocks (analytics/theme/translate)
+        if len(code) < 900 and any(m in low for m in BOILERPLATE_MARKERS) and "addEventListener" not in code:
+            continue
+        blocks.append(code)
+    return "\n\n".join(blocks)
+
+
 def _ai_verify_tool_logic(title: str, path: str, js_code: str, html_excerpt: str) -> dict:
     """Uses Gemini Free Tier to verify whether ANY tool's JS genuinely matches its title."""
     fallback = {"status": "OK", "severity": "OK", "reason": "Heuristic pass (no AI key set)."}
     prompt = (
         "You are a senior web QA engineer auditing a live custom HTML/CSS/JS utility page.\n"
         f"Page Path: {path}\nPage Title: {title}\n"
-        f"Extracted JS Code (truncated):\n{js_code[:2500]}\n\n"
+        f"Extracted Functional JS Code (last 8000 chars):\n{js_code[-8000:]}\n\n"
         f"HTML Form/Controls Excerpt:\n{html_excerpt[:1200]}\n\n"
         "Check if the JS code actually implements a REAL, working tool matching the Page Title, "
         "or if it has copy-pasted wrong logic (e.g., word counter on a prime checker page), fake/dummy logic, or broken/missing logic.\n"
@@ -265,13 +289,13 @@ def run_tool_logic_qa(site_cfg: dict, audit: dict, out_dir: str, demo: bool = Fa
             continue
 
         inspected += 1
-        inline_js = "\n".join(s.get_text(" ", strip=True) for s in soup.find_all("script") if not s.get("src"))
+        inline_js = _extract_functional_inline_js(soup)
         ext_srcs = [s.get("src") for s in soup.find_all("script") if s.get("src")]
 
-        # Check if any local external JS file is 404 (broken!)
+        # Fetch local external JS files (up to 6,000 chars each) & detect 404 broken scripts
         broken_js = []
         fetched_ext_js = ""
-        for src in ext_srcs[:3]:
+        for src in ext_srcs[:5]:
             abs_js = urljoin(url, src)
             if urlparse(abs_js).netloc == urlparse(url).netloc:
                 try:
@@ -279,7 +303,7 @@ def run_tool_logic_qa(site_cfg: dict, audit: dict, out_dir: str, demo: bool = Fa
                     if jr.status_code >= 400:
                         broken_js.append(f"{src} (HTTP {jr.status_code})")
                     else:
-                        fetched_ext_js += "\n" + jr.text[:3000]
+                        fetched_ext_js += "\n" + jr.text[-6000:]
                 except Exception:
                     broken_js.append(f"{src} (unreachable)")
 
@@ -295,7 +319,6 @@ def run_tool_logic_qa(site_cfg: dict, audit: dict, out_dir: str, demo: bool = Fa
             "addeventlistener" in script_lower or "onclick" in html_lower or "function " in script_lower or "=>" in script_lower
         )
 
-        # 1. Heuristic failure detection
         diagnosis = ""
         severity = "OK"
 
@@ -309,7 +332,6 @@ def run_tool_logic_qa(site_cfg: dict, audit: dict, out_dir: str, demo: bool = Fa
             severity = "QUICK_FIX" if (not known_expected or TOOL_FINGERPRINTS[known_expected]["quick_fixable"]) else "MASSIVE_ISSUE_ALERT"
             diagnosis = "No real working core JS logic found (placeholder/dead UI controls)."
         else:
-            # 2. Universal AI semantic verification for ANY custom tool
             main_tag = soup.find("main") or soup.body
             html_excerpt = main_tag.get_text(" ", strip=True)[:1200] if main_tag else ""
             ai_verdict = _ai_verify_tool_logic(title or path, path, combined_js, html_excerpt)
@@ -357,7 +379,6 @@ def run_tool_logic_qa(site_cfg: dict, audit: dict, out_dir: str, demo: bool = Fa
         issues.append(rec)
         major_alerts.append(rec)
 
-    # Circuit breaker: if 4+ tools fail simultaneously, treat as site-wide massive issue & pause auto-fix
     if len(issues) >= 4:
         for it in issues:
             it["severity"] = "MASSIVE_ISSUE_ALERT"
