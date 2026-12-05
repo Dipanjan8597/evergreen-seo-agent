@@ -61,7 +61,8 @@ def _merge_htaccess(existing_text: str, rules_text: str) -> str:
 
 
 def deploy_to_hostinger(site_cfg: dict, audit: dict, pruning: dict, internal_links: dict, tool_qa: dict | None = None, demo: bool = False) -> dict:
-    host = os.getenv("HOSTINGER_FTP_HOST", "").strip()
+    raw_host = os.getenv("HOSTINGER_FTP_HOST", "").strip()
+    host = re.sub(r"^(ftps?|https?)://", "", raw_host, flags=re.I).split("/")[0].split(":")[0].strip()
     user = os.getenv("HOSTINGER_FTP_USER", "").strip()
     password = os.getenv("HOSTINGER_FTP_PASS", "").strip()
     remote_dir = os.getenv("HOSTINGER_REMOTE_DIR", "public_html").strip() or "public_html"
