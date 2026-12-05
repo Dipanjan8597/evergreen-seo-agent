@@ -1,25 +1,42 @@
-"""Optional free-tier Gemini API wrapper with graceful offline/no-key fallback."""
+"""Free-tier Gemini API wrapper with automatic model fallback."""
 
 import os
 import json
-from typing import Optional
+
+FALLBACK_MODELS = [
+    "gemini-4-hydrogen",
+    "gemini-3.8-flash",
+    "gemini-3.5-flash-lite",
+]
 
 
 def ask_gemini(prompt: str, fallback: str = "") -> str:
-    """Calls Gemini Free Tier if GEMINI_API_KEY is set; otherwise returns fallback."""
+    """Tries Gemini 4 Hydrogen first, then auto-falls back if quota/limit is hit."""
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key:
         return fallback
 
-    model_name = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip()
+    preferred = os.getenv("GEMINI_MODEL", "").strip()
+    models = ([preferred] if preferred else []) + [m for m in FALLBACK_MODELS if m != preferred]
+
     try:
         from google import genai
         client = genai.Client(api_key=api_key)
-        resp = client.models.generate_content(model=model_name, contents=prompt)
-        text = getattr(resp, "text", None)
-        return text.strip() if text else fallback
     except Exception as exc:
-        return f"{fallback}\n\n<!-- Gemini API notice: {exc} -->".strip()
+        return f"{fallback}\n\n<!-- Gemini client notice: {exc} -->".strip()
+
+    last_err = ""
+    for model_name in models:
+        try:
+            resp = client.models.generate_content(model=model_name, contents=prompt)
+            text = getattr(resp, "text", None)
+            if text:
+                return text.strip()
+        except Exception as exc:
+            last_err = f"{model_name}: {exc}"
+            continue
+
+    return f"{fallback}\n\n<!-- Gemini API notice: {last_err} -->".strip()
 
 
 def ask_gemini_json(prompt: str, fallback_obj):
