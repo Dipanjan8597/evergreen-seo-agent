@@ -20,7 +20,7 @@
         "resize photo to exact pixels",
         "reduce image size in kb"
       ],
-      "max_crawl_pages": 40,
+      "max_crawl_pages": 700,
       "adsense_target": true,
       "indexnow_key": "",
       "pruning": {
