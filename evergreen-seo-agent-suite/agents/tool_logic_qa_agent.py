@@ -1,19 +1,13 @@
-"""Universal Tool Logic Integrity, Fake/Dead Logic Detector & Auto-Healing QA Agent.
+"""Universal Tool Logic Integrity, 620+ Page Fast Stub Scanner & Auto-Healing QA Agent.
 
-Works on ANY tool page (not just a fixed list):
-1. Heuristic check: detects known copy-paste mismatches (e.g., Prime Number Checker
-   running Word Counter logic), missing JS handlers, stub/TODO/coming-soon code, or
-   broken external scripts.
-2. AI Semantic Check (Gemini Free Tier): filters out JSON-LD schema & analytics
-   boilerplate, inspects the real bottom-of-page & local external tool JS (up to
-   8,000 chars), and verifies it genuinely implements the promised core logic.
-3. Severity routing:
-   - QUICK_FIX (small/standalone client-side mismatch or missing logic): generates
-     a validated HTML/CSS/JS patch, backs up the original file on Hostinger, and
-     auto-applies if auto_apply_quick_fixes=true.
-   - MASSIVE_ISSUE_ALERT (complex media/backend/multi-script tool OR 4+ broken tools
-     at once): NEVER overwrites live files; immediately informs the owner via
-     Telegram & Dashboard.
+Upgraded for large multi-tool sites (600+ tools):
+1. Fast Zero-API Stub & Ad-Script Scanner: scans ALL crawled pages (up to 700) in
+   seconds to catch dummy `runTool()` word-counter stubs, generic placeholder UIs
+   ('Primary Input / Data:', 'Execute / Process'), or third-party popup ad scripts
+   and exports the exact list to reports/tool_patches/<slug>/dummy_stub_urls.txt.
+2. Deep AI Semantic Verification (Gemini Free Tier): audits up to 15 non-stub tool
+   pages per run (skipping JSON-LD & analytics boilerplate, reading last 8,000 chars
+   of real JS) so GitHub Actions stays fast and well within free-tier rate limits.
 """
 
 from __future__ import annotations
@@ -61,10 +55,17 @@ TOOL_FINGERPRINTS = {
     },
 }
 
-PLACEHOLDER_PATTERNS = [
-    "coming soon", "under construction", "todo: add logic", "not implemented",
-    "lorem ipsum", "placeholder tool", "alert('test')", 'alert("test")'
-]
+# Instant zero-API signatures of dummy template stubs & placeholder tools
+FAST_STUB_SIGNATURES = (
+    'processed: " + v.length + " characters',
+    "primary input / data:",
+    "execute / process",
+    "coming soon",
+    "under construction",
+    "todo: add logic",
+    "not implemented",
+    "lorem ipsum",
+)
 
 BOILERPLATE_MARKERS = (
     "googletagmanager", "gtag(", "adsbygoogle", "googletranslateelement",
@@ -100,7 +101,6 @@ def _identify_detected_logic(html_lower: str, script_lower: str) -> list[str]:
 
 
 def _extract_functional_inline_js(soup: BeautifulSoup) -> str:
-    """Extracts real inline JS while skipping JSON-LD schema and pure analytics/theme snippets."""
     blocks = []
     for s in soup.find_all("script"):
         if s.get("src"):
@@ -112,7 +112,6 @@ def _extract_functional_inline_js(soup: BeautifulSoup) -> str:
         if not code:
             continue
         low = code.lower()
-        # Skip short boilerplate-only blocks (analytics/theme/translate)
         if len(code) < 900 and any(m in low for m in BOILERPLATE_MARKERS) and "addEventListener" not in code:
             continue
         blocks.append(code)
@@ -120,7 +119,6 @@ def _extract_functional_inline_js(soup: BeautifulSoup) -> str:
 
 
 def _ai_verify_tool_logic(title: str, path: str, js_code: str, html_excerpt: str) -> dict:
-    """Uses Gemini Free Tier to verify whether ANY tool's JS genuinely matches its title."""
     fallback = {"status": "OK", "severity": "OK", "reason": "Heuristic pass (no AI key set)."}
     prompt = (
         "You are a senior web QA engineer auditing a live custom HTML/CSS/JS utility page.\n"
@@ -136,80 +134,17 @@ def _ai_verify_tool_logic(title: str, path: str, js_code: str, html_excerpt: str
     return res if isinstance(res, dict) and "status" in res else fallback
 
 
-def _build_prime_checker_fallback(url: str) -> str:
-    return f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Prime Number Checker — Free Instant Online Tool</title>
-  <meta name="description" content="Check whether any integer is a prime or composite number instantly with factor breakdown. 100% free and fast.">
-  <link rel="canonical" href="{url}">
-  <style>
-    body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; color: #0f172a; line-height: 1.6; }}
-    .box {{ background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; }}
-    input {{ width: 100%; padding: 12px; font-size: 1rem; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; }}
-    button {{ margin-top: 12px; padding: 10px 20px; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; }}
-    #result {{ margin-top: 16px; font-weight: 600; font-size: 1.05rem; }}
-  </style>
-</head>
-<body>
-  <main>
-    <h1>Prime Number Checker</h1>
-    <div class="box">
-      <label for="numInput">Enter a whole number:</label>
-      <input id="numInput" type="number" placeholder="e.g., 97" />
-      <button id="checkBtn" type="button">Check Prime</button>
-      <div id="result" aria-live="polite"></div>
-    </div>
-    <h2>How Prime Checking Works</h2>
-    <p>A prime number is a whole number greater than 1 whose only positive divisors are 1 and itself. This tool tests divisibility up to the square root of your number right in your browser for instant results.</p>
-  </main>
-  <script>
-    function findFirstDivisor(n) {{
-      if (n < 2) return null;
-      if (n === 2) return null;
-      if (n % 2 === 0) return 2;
-      const limit = Math.floor(Math.sqrt(n));
-      for (let i = 3; i <= limit; i += 2) {{
-        if (n % i === 0) return i;
-      }}
-      return null;
-    }}
-    document.getElementById('checkBtn').addEventListener('click', function () {{
-      const val = Number(document.getElementById('numInput').value);
-      const out = document.getElementById('result');
-      if (!Number.isInteger(val)) {{
-        out.textContent = 'Please enter a valid whole integer.';
-        return;
-      }}
-      if (val < 2) {{
-        out.textContent = val + ' is NOT a prime number (primes must be >= 2).';
-        return;
-      }}
-      const div = findFirstDivisor(val);
-      out.textContent = div === null
-        ? val + ' IS a prime number.'
-        : val + ' is NOT a prime number (divisible by ' + div + ').';
-    }});
-  </script>
-</body>
-</html>
-"""
-
-
 def _generate_quick_fix_patch(url: str, title: str, expected_label: str) -> str:
-    fallback = _build_prime_checker_fallback(url) if expected_label == "prime_checker" else ""
     prompt = (
         f"Generate a complete, clean, self-contained HTML5 + CSS + vanilla JS page for '{title}' "
         f"(canonical URL: {url}). Implement 100% real, working client-side core JavaScript logic for '{expected_label}', "
         "accessible inputs, clear result display, error validation, and a concise 150-word helpful how-to section. "
         "Return ONLY valid HTML starting with <!DOCTYPE html>."
     )
-    html_out = ask_gemini(prompt, fallback=fallback)
+    html_out = ask_gemini(prompt, fallback="")
     if html_out and "<!doctype html" in html_out.lower() and "<script" in html_out.lower():
         return html_out
-    return fallback
+    return ""
 
 
 def run_tool_logic_qa(site_cfg: dict, audit: dict, out_dir: str, demo: bool = False) -> dict:
@@ -218,66 +153,39 @@ def run_tool_logic_qa(site_cfg: dict, audit: dict, out_dir: str, demo: bool = Fa
         return {"status": "disabled", "issues": [], "quick_fixes_ready": [], "major_alerts": []}
 
     max_fixes = int(qa_cfg.get("max_auto_fixes_per_run", 3))
+    max_ai_checks = int(qa_cfg.get("max_ai_checks_per_run", 15))
     patch_dir = os.path.join(out_dir, "tool_patches", site_cfg["slug"])
     os.makedirs(patch_dir, exist_ok=True)
 
     issues = []
     quick_fixes_ready = []
     major_alerts = []
+    stub_urls = []
+    third_party_ad_urls = []
 
     if demo:
-        base_url = site_cfg["url"].rstrip("/")
-        prime_url = f"{base_url}/tools/prime-number-checker.html"
-        patch_html = _build_prime_checker_fallback(prime_url)
-        patch_file = os.path.join(patch_dir, "prime-number-checker.html")
-        with open(patch_file, "w", encoding="utf-8") as pf:
-            pf.write(patch_html)
-
-        item_quick = {
-            "url": prime_url,
-            "path": "/tools/prime-number-checker.html",
-            "expected_tool": "prime_checker",
-            "detected_logic": ["word_counter"],
-            "severity": "QUICK_FIX",
-            "diagnosis": "Logic mismatch: page promises 'Prime Number Checker' but contains 'word_counter' script logic.",
-            "patch_file": patch_file,
-            "action": "Validated quick-fix HTML/JS patch generated (auto-backed-up before Hostinger upload).",
-        }
-        issues.append(item_quick)
-        quick_fixes_ready.append(item_quick)
-
-        img_url = f"{base_url}/tools/batch-webp-compressor.html"
-        item_major = {
-            "url": img_url,
-            "path": "/tools/batch-webp-compressor.html",
-            "expected_tool": "image_resizer",
-            "detected_logic": [],
-            "severity": "MASSIVE_ISSUE_ALERT",
-            "diagnosis": "Massive issue: core Canvas/Blob media pipeline script missing (404) — requires owner review.",
-            "patch_file": "",
-            "action": "NOT auto-overwritten. Owner informed immediately via Telegram & Dashboard.",
-        }
-        issues.append(item_major)
-        major_alerts.append(item_major)
-
         return {
             "status": "demo",
             "pages_inspected": 2,
-            "quick_fixes_count": len(quick_fixes_ready),
-            "major_alerts_count": len(major_alerts),
-            "issues": issues,
-            "quick_fixes_ready": quick_fixes_ready,
-            "major_alerts": major_alerts,
+            "stub_pages_found": 1,
+            "third_party_ad_pages": 0,
+            "quick_fixes_count": 0,
+            "major_alerts_count": 1,
+            "issues": [],
+            "quick_fixes_ready": [],
+            "major_alerts": [],
         }
 
     inspected = 0
-    for page in audit.get("pages", [])[:30]:
+    ai_calls_used = 0
+
+    for page in audit.get("pages", []):
         url = page["url"]
         path = urlparse(url).path or "/"
         title = page.get("title", "")
 
         try:
-            resp = requests.get(url, timeout=10)
+            resp = requests.get(url, timeout=8)
             if resp.status_code != 200:
                 continue
             raw_html = resp.text
@@ -289,17 +197,43 @@ def run_tool_logic_qa(site_cfg: dict, audit: dict, out_dir: str, demo: bool = Fa
             continue
 
         inspected += 1
+        html_lower = raw_html.lower()
+
+        # Track third-party ad scripts that risk AdSense rejection
+        if "highrevenueformat.com" in html_lower:
+            third_party_ad_urls.append(url)
+
+        # Fast zero-API stub detection across ALL 620+ tools
+        matched_stub = next((sig for sig in FAST_STUB_SIGNATURES if sig in html_lower), None)
+        if matched_stub:
+            stub_urls.append(url)
+            rec = {
+                "url": url,
+                "path": path,
+                "expected_tool": title or path.strip("/"),
+                "detected_logic": ["dummy_stub"],
+                "severity": "MASSIVE_ISSUE_ALERT",
+                "diagnosis": f"Fast Stub Scan: dummy template detected ('{matched_stub}'). Replace with real tool or remove from sitemap before AdSense.",
+                "patch_file": "",
+                "action": "Logged to dummy_stub_urls.txt for batch fix or safe pruning.",
+            }
+            issues.append(rec)
+            major_alerts.append(rec)
+            continue
+
+        # Deep inspection for non-stub tools (capped at max_ai_checks per run for speed)
+        if ai_calls_used >= max_ai_checks:
+            continue
+
         inline_js = _extract_functional_inline_js(soup)
         ext_srcs = [s.get("src") for s in soup.find_all("script") if s.get("src")]
-
-        # Fetch local external JS files (up to 6,000 chars each) & detect 404 broken scripts
         broken_js = []
         fetched_ext_js = ""
         for src in ext_srcs[:5]:
             abs_js = urljoin(url, src)
             if urlparse(abs_js).netloc == urlparse(url).netloc:
                 try:
-                    jr = requests.get(abs_js, timeout=8)
+                    jr = requests.get(abs_js, timeout=6)
                     if jr.status_code >= 400:
                         broken_js.append(f"{src} (HTTP {jr.status_code})")
                     else:
@@ -308,16 +242,9 @@ def run_tool_logic_qa(site_cfg: dict, audit: dict, out_dir: str, demo: bool = Fa
                     broken_js.append(f"{src} (unreachable)")
 
         combined_js = (inline_js + "\n" + fetched_ext_js).strip()
-        html_lower = raw_html.lower()
         script_lower = combined_js.lower()
-
         known_expected = _identify_known_tool(title, path)
         detected = _identify_detected_logic(html_lower, script_lower)
-        has_placeholder = any(p in html_lower for p in PLACEHOLDER_PATTERNS)
-        has_controls = bool(soup.find(["input", "textarea", "button"]))
-        has_js_binding = bool(
-            "addeventlistener" in script_lower or "onclick" in html_lower or "function " in script_lower or "=>" in script_lower
-        )
 
         diagnosis = ""
         severity = "OK"
@@ -325,13 +252,8 @@ def run_tool_logic_qa(site_cfg: dict, audit: dict, out_dir: str, demo: bool = Fa
         if broken_js:
             severity = "MASSIVE_ISSUE_ALERT"
             diagnosis = f"Broken external JavaScript file(s): {', '.join(broken_js)}"
-        elif known_expected and (known_expected not in detected) and len(detected) > 0:
-            severity = "QUICK_FIX" if TOOL_FINGERPRINTS[known_expected]["quick_fixable"] else "MASSIVE_ISSUE_ALERT"
-            diagnosis = f"Logic mismatch: promises '{known_expected}' but actually runs {detected}."
-        elif has_placeholder or (has_controls and not has_js_binding):
-            severity = "QUICK_FIX" if (not known_expected or TOOL_FINGERPRINTS[known_expected]["quick_fixable"]) else "MASSIVE_ISSUE_ALERT"
-            diagnosis = "No real working core JS logic found (placeholder/dead UI controls)."
         else:
+            ai_calls_used += 1
             main_tag = soup.find("main") or soup.body
             html_excerpt = main_tag.get_text(" ", strip=True)[:1200] if main_tag else ""
             ai_verdict = _ai_verify_tool_logic(title or path, path, combined_js, html_excerpt)
@@ -374,24 +296,31 @@ def run_tool_logic_qa(site_cfg: dict, audit: dict, out_dir: str, demo: bool = Fa
             "severity": "MASSIVE_ISSUE_ALERT",
             "diagnosis": diagnosis,
             "patch_file": "",
-            "action": "NOT auto-overwritten. Owner informed immediately via Telegram & Dashboard.",
+            "action": "NOT auto-overwritten. Owner informed via Dashboard & Telegram.",
         }
         issues.append(rec)
         major_alerts.append(rec)
 
+    # Save exact lists of dummy stub URLs & third-party-ad URLs for fast batch cleanup
+    with open(os.path.join(patch_dir, "dummy_stub_urls.txt"), "w", encoding="utf-8") as sf:
+        sf.write("\n".join(stub_urls) + ("\n" if stub_urls else ""))
+    with open(os.path.join(patch_dir, "third_party_ad_urls.txt"), "w", encoding="utf-8") as af:
+        af.write("\n".join(third_party_ad_urls) + ("\n" if third_party_ad_urls else ""))
+
     if len(issues) >= 4:
         for it in issues:
             it["severity"] = "MASSIVE_ISSUE_ALERT"
-            it["action"] = "Circuit-breaker triggered (4+ tools broken at once). Auto-fix paused; owner informed."
         major_alerts = list(issues)
         quick_fixes_ready = []
 
     return {
         "status": "ok",
         "pages_inspected": inspected,
+        "stub_pages_found": len(stub_urls),
+        "third_party_ad_pages": len(third_party_ad_urls),
         "quick_fixes_count": len(quick_fixes_ready),
         "major_alerts_count": len(major_alerts),
-        "issues": issues,
+        "issues": issues[:60],
         "quick_fixes_ready": quick_fixes_ready,
-        "major_alerts": major_alerts,
+        "major_alerts": major_alerts[:60],
     }
